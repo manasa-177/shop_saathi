@@ -1,0 +1,259 @@
+{
+  "name": "shopsaathi_payment_remainder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "6bb0d7b1-c4e7-4082-9384-9e022d3401e6",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo",
+          "mode": "list",
+          "cachedResultName": "shopsaathi_inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1243276218,
+          "mode": "list",
+          "cachedResultName": "payment",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo/edit#gid=1243276218"
+        },
+        "options": {}
+      },
+      "id": "ffc0c189-c01a-42ed-82e7-aaeddeff92bd",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NYSyco4QO3hJ7z9m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "07260872-0cfd-4f96-9020-5a8ec431bee6",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "7863be79-5c60-4b67-8161-e5a5f6358f03",
+              "leftValue": "={{ $json.due_date }}",
+              "rightValue": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "beforeOrEquals"
+              }
+            },
+            {
+              "id": "f5231200-4eea-4505-9723-e01ddb496ad3",
+              "leftValue": "={{ $json.reminder_sent }}",
+              "rightValue": "no",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "886c9349-bf6d-4ead-a764-7301ee333d45",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=Payment reminder: Rs. {{ $json.amount }} due on {{ $json.due_date }}",
+        "emailType": "text",
+        "message": "=Hi {{ $json.customer_name }},\n\nThis is a friendly reminder that your payment of Rs. {{ $json.amount }} was due on {{ $json.due_date }}. Please pay at your earliest convenience.\n\nThank you,\nShopSaathi",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ed83f514-e951-4fc5-b4c1-d79cc2ab06a9",
+      "name": "Send reminder email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "webhookId": "0d229447-db69-458a-a634-5785bc75a277",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UCmrX0kBRQMqfU77",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo",
+          "mode": "list",
+          "cachedResultName": "shopsaathi_inventory"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1243276218,
+          "mode": "list",
+          "cachedResultName": "payment"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('If').item.json.row_number }}",
+            "reminder_sent": "Yes"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reminder_sent",
+              "displayName": "reminder_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dacd42d2-ff73-4ab0-8d66-c662e1f4ccbc",
+      "name": "Mark reminder sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NYSyco4QO3hJ7z9m",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send reminder email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send reminder email": {
+      "main": [
+        [
+          {
+            "node": "Mark reminder sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a57486c3-3be3-4d18-8c16-97fd1fefefab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d230bebeed4cacc1f4d704ec402aa790c6eff5000ca46b72b6575ba304640949"
+  },
+  "nodeGroups": [],
+  "id": "Uqopa983gJD7V0tk",
+  "tags": []
+}
