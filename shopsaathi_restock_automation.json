@@ -1,0 +1,241 @@
+{
+  "name": "shopsaathi_restock_automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "08f14fe3-99a6-4571-be88-5f42c1bd160e",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo",
+          "mode": "list",
+          "cachedResultName": "shopsaathi_inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "25d89ab8-ecd5-4caf-8632-057c496b3fb0",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NYSyco4QO3hJ7z9m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e3cbfda9-f40b-46d7-8f58-7c12b97f10c7",
+              "leftValue": "={{ Number($json.stock) }}",
+              "rightValue": "={{ Number($json[\"minimun stock\"]) }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "1f707ee3-b0bb-4852-9541-772404ba5a2c",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        384,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo",
+          "mode": "list",
+          "cachedResultName": "shopsaathi_inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1324882208,
+          "mode": "list",
+          "cachedResultName": "restock",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VE7sRtVumh6mL05Qm3TmRuZ5U34Uhg2u6KiAK3D1iKo/edit#gid=1324882208"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "product": "={{ $json.product }}",
+            "current stock": "={{ $json.stock }}",
+            "minimum stock": "={{ $json[\"minimun stock\"] }}",
+            "price": "={{ $json.price }}",
+            "status": "pending approval"
+          },
+          "matchingColumns": [
+            "product"
+          ],
+          "schema": [
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "current stock",
+              "displayName": "current stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "minimum stock",
+              "displayName": "minimum stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7b083092-6a32-495d-b59f-f0c12b91bdd2",
+      "name": "Append or update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        -48
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NYSyco4QO3hJ7z9m",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d0a18524-4059-4a27-a323-64eb7ec598fb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d230bebeed4cacc1f4d704ec402aa790c6eff5000ca46b72b6575ba304640949"
+  },
+  "nodeGroups": [],
+  "id": "MmhWtTI9TUeSFJO2",
+  "tags": []
+}
