@@ -1,0 +1,186 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shopsaathi-order",
+        "options": {}
+      },
+      "id": "a74d7549-2df5-4423-92d2-0b26fad00908",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "70d6a7ad-1058-462c-ad50-4162f5422233"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{$json.body.message}}",
+        "options": {
+          "systemMessage": "You are ShopSaathi, an order assistant for small shops.\n\nExtract the product name and quantity from the customer's order.\n\nReturn only valid JSON:\n{\n  \"product\": \"Rice\",\n  \"quantity\": 5,\n  \"valid\": true\n}\n\nIf the product or quantity is missing, set valid to false.\nNever invent product names or quantities."
+        }
+      },
+      "id": "a58c6e75-34cd-40a5-a748-62c3f201c6dd",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d4411ff8-9186-46df-a815-10d5072b3504",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "I3jxfCZekWEINXm6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "valid-check",
+              "leftValue": "={{ JSON.parse($json.output).valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "56200b25-a03e-46d1-bc19-5e6bee15d2d4",
+      "name": "Is Valid Order",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://qccfhqnlhptcasxinjrx.supabase.co/functions/v1/create-order",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_LdmBPJY-BFWB57A8bjypBg_aT_Qi5vz"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJFUzI1NiIsImtpZCI6ImI5NTNlYmNhLTZmZWQtNGJhNy1iMTZiLTNkZWZiZjBhNGI0NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3FjY2ZocW5saHB0Y2FzeGluanJ4LnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiI2OTVmMGU1Ny00YmU4LTRjNzItOThlMi04ODJjODI1ZTkxNGQiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk3NzI1Njk1LCJpYXQiOjE3OTc3MjIwOTUsImVtYWlsIjoiMjV3aDFhNjY3N0BidnJpdGh5ZGVyYWJhZC5lZHUuaW4iLCJwaG9uZSI6IiIsImFwcF9tZXRhZGF0YSI6eyJwcm92aWRlciI6ImVtYWlsIiwicHJvdmlkZXJzIjpbImVtYWlsIl19LCJ1c2VyX21ldGFkYXRhIjp7ImVtYWlsIjoiMjV3aDFhNjY3N0BidnJpdGh5ZGVyYWJhZC5lZHUuaW4iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwib3duZXJfbmFtZSI6InZhaXNobmF2aSIsInBob25lX3ZlcmlmaWVkIjpmYWxzZSwic3ViIjoiNjk1ZjBlNTctNGJlOC00YzcyLTk4ZTItODgyYzgyNWU5MTRkIn0sInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYWFsIjoiYWFsMSIsImFtciI6W3sibWV0aG9kIjoicGFzc3dvcmQiLCJ0aW1lc3RhbXAiOjE3OTc3MDk4ODd9XSwic2Vzc2lvbl9pZCI6IjRmNzZkYzAzLTllMWUtNDc3Ni04NzhlLTU4MzE2ZDI2MjFhOCIsImlzX2Fub255bW91cyI6ZmFsc2V9.5NdRnrNkLElEtQDJPGFWAgDf8ETJXXt8mdIT2fpSreQSZnhIya34u3jNZsRRA7cU7Z_qwO44-hYQxhmADoD10A"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ customer_id: \"695f0e57-4be8-4c72-98e2-882c825e914d\", status: \"pending\", items: [{ product_name: JSON.parse($json.output).product, quantity: JSON.parse($json.output).quantity }] }) }}",
+        "options": {}
+      },
+      "id": "bdd428bc-3c7f-407f-91c2-760f3e255c3c",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Order": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "31e4a030-a324-41a8-8cf7-ef6309cd1ff0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1ed692431c90f197fa0439837361cf5df036be4f16106c150c73fa7c055ee14"
+  },
+  "nodeGroups": [],
+  "id": "gpkXGLpY6YCam3Q5",
+  "tags": []
+}
