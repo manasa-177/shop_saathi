@@ -1,0 +1,262 @@
+
+/* ================================
+   SHOPSAATHI MODERN THEME
+================================ */
+
+/* Light Theme */
+body.light-theme {
+  --app-bg: #f1f5f9;
+  --card-bg: #ffffff;
+  --text-color: #172033;
+  --border-color: #e2e8f0;
+  --input-bg: #ffffff;
+  --sidebar-bg: #172554;
+  --muted-color: #64748b;
+  --accent-color: #2563eb;
+  --hover-bg: #eff6ff;
+}
+
+/* Dark Theme */
+body.dark-theme {
+  --app-bg: #0b1220;
+  --card-bg: #172033;
+  --text-color: #e5edf8;
+  --border-color: #334155;
+  --input-bg: #111c2e;
+  --sidebar-bg: #080f1e;
+  --muted-color: #94a3b8;
+  --accent-color: #60a5fa;
+  --hover-bg: #26364f;
+}
+
+/* Global */
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.app-container {
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.app-container main {
+  transition: background 0.3s ease;
+}
+
+/* Sidebar */
+.app-container aside {
+  background: var(--sidebar-bg) !important;
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12);
+}
+
+.app-container aside h2 {
+  letter-spacing: 0.5px;
+  font-size: 23px;
+}
+
+.app-container aside button {
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.app-container aside button:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  transform: translateX(3px);
+}
+
+/* Cards */
+.app-container main > section > div,
+.app-container main section form,
+.app-container main section > div {
+  transition: background 0.3s ease, border 0.3s ease;
+}
+
+.app-container main section div[style*="border"] {
+  border-color: var(--border-color) !important;
+}
+
+/* Inputs */
+.app-container input,
+.app-container select,
+.app-container textarea {
+  background: var(--input-bg) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 10px !important;
+  outline: none;
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-container input:focus,
+.app-container select:focus,
+.app-container textarea:focus {
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+}
+
+/* Buttons */
+.app-container main button {
+  border-radius: 9px !important;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.app-container main button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.app-container main button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Headings */
+.app-container main h2,
+.app-container main h3,
+.app-container main h4 {
+  color: var(--text-color);
+}
+
+.app-container main p {
+  line-height: 1.6;
+}
+
+/* Header */
+.app-container main header {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .app-container {
+    flex-direction: column;
+  }
+
+  .app-container aside {
+    width: 100% !important;
+    min-width: 100% !important;
+    min-height: auto !important;
+  }
+
+  .app-container aside button {
+    display: inline-block !important;
+    width: auto !important;
+    margin: 4px !important;
+  }
+
+  .app-container main {
+    padding: 15px !important;
+  }
+}
+/* ===== SHOPSAATHI GREEN & WHITE THEME ===== */
+
+body.light-theme {
+  --app-bg: #f0fdf4;
+  --card-bg: #ffffff;
+  --text-color: #183329;
+  --border-color: #dcfce7;
+  --input-bg: #ffffff;
+  --sidebar-bg: #14532d;
+  --muted-color: #64756b;
+  --accent-color: #16a34a;
+  --hover-bg: #dcfce7;
+}
+
+body.dark-theme {
+  --app-bg: #0b1710;
+  --card-bg: #14251a;
+  --text-color: #e5f5e9;
+  --border-color: #294532;
+  --input-bg: #192d20;
+  --sidebar-bg: #071b10;
+  --muted-color: #a3b8a8;
+  --accent-color: #4ade80;
+  --hover-bg: #203b2a;
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--text-color);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  transition: all 0.3s ease;
+}
+
+.app-container {
+  background: var(--app-bg);
+  color: var(--text-color);
+}
+
+.app-container aside {
+  background: var(--sidebar-bg) !important;
+  color: white !important;
+}
+
+.app-container main {
+  background: var(--app-bg);
+  color: var(--text-color);
+}
+
+.app-container main section > div,
+.app-container main section form {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+}
+
+.app-container input,
+.app-container select,
+.app-container textarea {
+  background: var(--input-bg) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 9px !important;
+}
+
+.app-container input:focus,
+.app-container select:focus,
+.app-container textarea:focus {
+  border-color: var(--accent-color) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+.app-container main button {
+  transition: 0.2s ease;
+  border-radius: 8px !important;
+}
+
+.app-container aside button:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+.app-container main h2,
+.app-container main h3,
+.app-container main h4 {
+  color: var(--text-color);
+}
+
+.app-container main p {
+  color: var(--muted-color);
+}
+
+.app-container main header {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+@media (max-width: 700px) {
+  .app-container {
+    flex-direction: column;
+  }
+
+  .app-container aside {
+    width: 100% !important;
+    min-width: 100% !important;
+  }
+}
